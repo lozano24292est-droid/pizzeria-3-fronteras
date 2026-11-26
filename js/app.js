@@ -34,7 +34,7 @@ const App = {
     $('#app').innerHTML = `<main class="login"><div class="login-card"><img class="login-logo" src="img/logo.webp" alt="3 Fronteras Pizza">
       <h1>${esc(s.nombre || '3 Fronteras Pizza')}</h1>
       ${this.sel ? this.pinPad() : `<p class="muted">¿Quién eres?</p><div class="ugrid sel">${us.map(u => `<button class="ubtn" data-act="usel" data-id="${u.id}"><span class="av">${I(ROLE_ICON[u.rol])}</span><b>${esc(u.n)}</b><small>${ROLES[u.rol]}</small></button>`).join('')}</div>`}
-      <button class="link" data-act="connect">${I('settings')} Conectar a la base de datos</button></div></main>`;
+      </div></main>`;
   },
   pinPad() {
     const u = DB.get('users', this.sel);
@@ -78,14 +78,6 @@ Actions.syncinfo = () => {
     <li>Última vez: ${st.last ? new Date(st.last).toLocaleTimeString('es-BO') : '—'}</li></ul><div class="row end"><button class="btn" data-act="syncnow2">Sincronizar ahora</button><button class="btn primary" data-act="mclose">Cerrar</button></div>`, 'narrow');
 };
 Actions.syncnow2 = async () => { closeModal(); await Actions.syncnow(); };
-Actions.connect = () => {
-  const c = DB.cfg;
-  openModal(`<h3>Conectar a la base de datos</h3><p class="muted">Pega la URL y la clave que te dio el administrador, o abre el enlace de conexión.</p><form id="cf" class="form">
-    <label class="fld">URL de la Web App<input name="u" value="${esc(c.sheetsUrl || '')}" placeholder="https://script.google.com/macros/s/…/exec"></label>
-    <label class="fld">Clave<input name="k" type="password" value="${esc(c.sheetsKey || '')}"></label><div class="row end"><button type="button" class="btn ghost" data-act="mclose">Cancelar</button><button class="btn primary">Conectar</button></div></form>`, 'narrow');
-  $('#cf').addEventListener('submit', async e => { e.preventDefault(); DB.saveCfg({ sheetsUrl: e.target.u.value.trim(), sheetsKey: e.target.k.value.trim() });
-    try { if (DB.cfg.sheetsUrl) { await DB.testSheets(); DB.since = 0; await DB.sync(); toast('Conectado', 'ok'); } } catch (x) { toast(x.message, 'err'); } closeModal(); App.render(); });
-};
 
 // ---- arranque ----
 (function boot() {

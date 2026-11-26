@@ -112,8 +112,9 @@
     const u = DB.cfg.sheetsUrl; if (!u) throw new Error('Sin URL');
     payload.key = DB.cfg.sheetsKey || '';
     let r;
-    if (post) r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), redirect: 'follow' });
-    else r = await fetch(u + (u.includes('?') ? '&' : '?') + new URLSearchParams(payload), { redirect: 'follow' });
+    const sg = AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined;
+    if (post) r = await fetch(u, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), redirect: 'follow', signal: sg });
+    else r = await fetch(u + (u.includes('?') ? '&' : '?') + new URLSearchParams(payload), { redirect: 'follow', signal: sg });
     const t = await r.text(); let j;
     try { j = JSON.parse(t); } catch (e) { throw new Error('Respuesta inválida del script (revisa permisos "Cualquier persona")'); }
     if (!j.ok) throw new Error(j.error || 'Error del script');
@@ -178,8 +179,13 @@
           // Primera conexión: si la hoja está vacía, sube automáticamente todo lo local (menú, usuarios, ajustes). Sin pasos manuales.
           if (m.vacia && !DB.list('users').length) { seed(); m.changed = changed = true; } // hoja vacía y dispositivo vacío: datos de fábrica
           if (m.vacia) { DB.markAllDirty(); await pushSheets(); }
-          DB.fresh = false; DB.status.sheets = DB.pending() ? 'pend' : 'ok'; DB.status.err = ''; }
-        catch (e) { DB.status.sheets = 'err'; DB.status.err = e.message || String(e); }
+          DB.fresh = false; DB.status.sheets = DB.pending() ? 'pend' : 'ok'; DB.status.err = ''; DB.fails = 0; DB.nextTry = 0; }
+        catch (e) {
+          const msg = e.message || String(e); DB.fails = (DB.fails || 0) + 1;
+          // Servidor ocupado / sin respuesta: es pasajero, se reintenta solo con espera creciente.
+          DB.status.sheets = 'err'; DB.status.err = /candado|lock|timed out|aborted|Failed to fetch|NetworkError/i.test(msg) ? 'El servidor está ocupado o sin conexión. Reintentando automáticamente…' : msg;
+          DB.nextTry = Date.now() + Math.min(60000, 6000 * Math.pow(2, DB.fails - 1));
+        }
       } else DB.status.sheets = 'off';
       if (DB.cfg.ghToken && DB.cfg.ghRepo && (opts.gh || opts.force || Date.now() - (DB.lastGh || 0) > 90000)) {
         try { const m = await ghSync(opts.force); DB.lastGh = Date.now(); DB.status.gh = 'ok'; DB.status.ghErr = ''; if (m && m.changed) { changed = true; news = news.concat(m.news); } }
@@ -191,8 +197,9 @@
   };
   function schedulePush() { clearTimeout(pushT); pushT = setTimeout(() => DB.sync(), 700); }
   DB.start = () => {
-    setInterval(() => { if (!document.hidden) DB.sync(); }, 6000);
-    addEventListener('online', () => DB.sync()); document.addEventListener('visibilitychange', () => { if (!document.hidden) DB.sync(); });
+    const due = () => Date.now() >= (DB.nextTry || 0);
+    setInterval(() => { if (!document.hidden && due()) DB.sync(); }, 10000);
+    addEventListener('online', () => { DB.nextTry = 0; DB.sync(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden && due()) DB.sync(); });
     DB.sync();
   };
 

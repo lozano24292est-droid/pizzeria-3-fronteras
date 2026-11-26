@@ -19,11 +19,12 @@ function salida(o) { return ContentService.createTextOutput(JSON.stringify(o)).s
 
 function responder(p) {
   if (p.key !== CLAVE) return salida({ ok: false, error: 'Clave incorrecta' });
+  // Leer no necesita candado: así las consultas periódicas de varios dispositivos no se hacen fila.
+  if (p.action === 'pull') { try { return salida(pull(Number(p.since) || 0)); } catch (err) { return salida({ ok: false, error: String(err) }); } }
   const lock = LockService.getScriptLock();
   try {
-    lock.waitLock(25000);
+    lock.waitLock(20000);
     if (p.action === 'ping') { asegurarHojas(); return salida({ ok: true, now: Date.now() }); }
-    if (p.action === 'pull') return salida(pull(Number(p.since) || 0));
     if (p.action === 'push') return salida(push(p.data || {}));
     if (p.action === 'upload') return salida(subir(p));
     return salida({ ok: false, error: 'Acción desconocida' });
@@ -61,6 +62,9 @@ function hoja(c) {
 }
 
 function pull(since) {
+  // Camino rápido: si nada cambió desde la última subida, responde sin leer las hojas.
+  const ver = Number(PropertiesService.getScriptProperties().getProperty('ver')) || 0;
+  if (since > 0 && ver > 0 && since >= ver) return { ok: true, data: {}, since: since, now: Date.now() };
   const out = {}; let maxS = since;
   COLECCIONES.forEach(c => {
     const s = hoja(c), vals = s.getDataRange().getValues();
@@ -107,6 +111,7 @@ function push(data) {
     s.getRange(1, 1, matriz.length, head.length).setValues(matriz);
     if (s.getFrozenRows() < 1) s.setFrozenRows(1);
   });
+  PropertiesService.getScriptProperties().setProperty('ver', String(ahora));
   return { ok: true, now: ahora };
 }
 

@@ -23,6 +23,13 @@ const App = {
   render() { this.user ? this.shell() : this.login(); },
 
   login() {
+    if (DB.fresh) { // primera vez en este dispositivo: espera a bajar los usuarios reales
+      const e = DB.status.err;
+      $('#app').innerHTML = `<main class="login"><div class="login-card"><img class="login-logo" src="img/logo.webp" alt="3 Fronteras Pizza">
+        <h1>3 Fronteras Pizza</h1><p class="muted">${e ? 'Sin conexión con la base de datos. Reintentando…' : 'Conectando con la base de datos…'}</p>
+        ${e ? `<p class="muted"><small>${esc(e)}</small></p>` : ''}</div></main>`;
+      return;
+    }
     const us = DB.list('users').filter(u => u.on !== false), s = DB.settings();
     $('#app').innerHTML = `<main class="login"><div class="login-card"><img class="login-logo" src="img/logo.webp" alt="3 Fronteras Pizza">
       <h1>${esc(s.nombre || '3 Fronteras Pizza')}</h1>

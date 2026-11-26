@@ -1,4 +1,4 @@
-const V='p3f-v2';
+const V='p3f-v3';
 const ASSETS=['./','index.html','css/styles.css','js/config.js','js/db.js','js/ui.js','js/pos.js','js/caja.js','js/admin.js','js/app.js','img/logo.webp','img/icon-192.png','manifest.webmanifest'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

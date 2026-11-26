@@ -66,9 +66,14 @@
   }
   DB.init = () => {
     DB.loadCfg();
-    try { const o = JSON.parse(localStorage.getItem(LS)); if (o && o.d) { DB.d = o.d; DB.dirty = o.dirty || {}; DB.since = o.since || 0; DB.ghDirty = !!o.ghDirty; } else seed(); }
-    catch (e) { seed(); }
+    let hay = false;
+    try { const o = JSON.parse(localStorage.getItem(LS)); if (o && o.d) { hay = true; DB.d = o.d; DB.dirty = o.dirty || {}; DB.since = o.since || 0; DB.ghDirty = !!o.ghDirty; } }
+    catch (e) {}
+    // Dispositivo nuevo con base de datos configurada: arranca vacío y baja los datos reales (no usa los PIN de fábrica).
+    if (!hay && DB.cfg.sheetsUrl) { DB.d = {}; DB.dirty = {}; DB.since = 0; DB.ghDirty = false; }
+    else if (!hay) seed();
     COLS.forEach(c => { if (!DB.d[c]) DB.d[c] = []; });
+    DB.fresh = !!DB.cfg.sheetsUrl && !DB.list('users').length;
   };
 
   // ---------- CRUD ----------
@@ -171,10 +176,9 @@
       if (DB.cfg.sheetsUrl) {
         try { await pushSheets(); const m = await pullSheets(); changed = m.changed; news = m.news;
           // Primera conexión: si la hoja está vacía, sube automáticamente todo lo local (menú, usuarios, ajustes). Sin pasos manuales.
-          if (!DB.cfg.autoInit) {
-            if (m.vacia) { DB.markAllDirty(); await pushSheets(); }
-            DB.saveCfg({ autoInit: true });
-          } DB.status.sheets = DB.pending() ? 'pend' : 'ok'; DB.status.err = ''; }
+          if (m.vacia && !DB.list('users').length) { seed(); m.changed = changed = true; } // hoja vacía y dispositivo vacío: datos de fábrica
+          if (m.vacia) { DB.markAllDirty(); await pushSheets(); }
+          DB.fresh = false; DB.status.sheets = DB.pending() ? 'pend' : 'ok'; DB.status.err = ''; }
         catch (e) { DB.status.sheets = 'err'; DB.status.err = e.message || String(e); }
       } else DB.status.sheets = 'off';
       if (DB.cfg.ghToken && DB.cfg.ghRepo && (opts.gh || opts.force || Date.now() - (DB.lastGh || 0) > 90000)) {

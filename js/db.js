@@ -130,8 +130,10 @@
     }));
   }
   async function pullSheets() {
+    const primera = DB.since === 0;
     const j = await call({ action: 'pull', since: DB.since });
     const m = mergeAll(j.data || {});
+    m.vacia = primera && !Object.keys(j.data || {}).length; // la hoja no tiene ningún dato todavía
     if (j.since && j.since > DB.since) DB.since = j.since;
     return m;
   }
@@ -167,7 +169,12 @@
     if (busy) return; busy = true; let changed = false, news = [];
     try {
       if (DB.cfg.sheetsUrl) {
-        try { await pushSheets(); const m = await pullSheets(); changed = m.changed; news = m.news; DB.status.sheets = DB.pending() ? 'pend' : 'ok'; DB.status.err = ''; }
+        try { await pushSheets(); const m = await pullSheets(); changed = m.changed; news = m.news;
+          // Primera conexión: si la hoja está vacía, sube automáticamente todo lo local (menú, usuarios, ajustes). Sin pasos manuales.
+          if (!DB.cfg.autoInit) {
+            if (m.vacia) { DB.markAllDirty(); await pushSheets(); }
+            DB.saveCfg({ autoInit: true });
+          } DB.status.sheets = DB.pending() ? 'pend' : 'ok'; DB.status.err = ''; }
         catch (e) { DB.status.sheets = 'err'; DB.status.err = e.message || String(e); }
       } else DB.status.sheets = 'off';
       if (DB.cfg.ghToken && DB.cfg.ghRepo && (opts.gh || opts.force || Date.now() - (DB.lastGh || 0) > 90000)) {

@@ -1,17 +1,17 @@
 /* ============ Arranque, login y estructura general ============ */
 const TABS = [
-  { id: 'resumen', t: 'Resumen', i: '🏠', roles: ['admin'] },
-  { id: 'pos', t: 'Nuevo pedido', i: '🍕', roles: ['admin', 'mesera', 'delivery', 'caja'] },
-  { id: 'mine', t: 'Pedidos', i: '🧾', roles: ['admin', 'mesera', 'delivery'] },
-  { id: 'cocina', t: 'Cocina', i: '👨‍🍳', roles: ['admin', 'cocina'] },
-  { id: 'cobrar', t: 'Cobrar', i: '💵', roles: ['admin', 'caja'] },
-  { id: 'hist', t: 'Historial', i: '📜', roles: ['admin', 'caja'] },
-  { id: 'balance', t: 'Balances', i: '📊', roles: ['admin', 'caja'] },
-  { id: 'gastos', t: 'Gastos y cierre', i: '🧮', roles: ['admin', 'caja'] },
-  { id: 'cobro', t: 'QR / Cuenta', i: '📱', roles: ['admin', 'caja'] },
-  { id: 'menu', t: 'Menú', i: '📋', roles: ['admin'] },
-  { id: 'users', t: 'Usuarios', i: '👥', roles: ['admin'] },
-  { id: 'ajustes', t: 'Ajustes', i: '⚙️', roles: ['admin'] }
+  { id: 'resumen', t: 'Resumen', i: 'house', roles: ['admin'] },
+  { id: 'pos', t: 'Nuevo pedido', i: 'pizza', roles: ['admin', 'mesera', 'delivery', 'caja'] },
+  { id: 'mine', t: 'Pedidos', i: 'receipt', roles: ['admin', 'mesera', 'delivery'] },
+  { id: 'cocina', t: 'Cocina', i: 'chef-hat', roles: ['admin', 'cocina'] },
+  { id: 'cobrar', t: 'Cobrar', i: 'banknote', roles: ['admin', 'caja'] },
+  { id: 'hist', t: 'Historial', i: 'scroll-text', roles: ['admin', 'caja'] },
+  { id: 'balance', t: 'Balances', i: 'chart-column', roles: ['admin', 'caja'] },
+  { id: 'gastos', t: 'Gastos y cierre', i: 'calculator', roles: ['admin', 'caja'] },
+  { id: 'cobro', t: 'QR / Cuenta', i: 'smartphone', roles: ['admin', 'caja'] },
+  { id: 'menu', t: 'Menú', i: 'clipboard-list', roles: ['admin'] },
+  { id: 'users', t: 'Usuarios', i: 'users', roles: ['admin'] },
+  { id: 'ajustes', t: 'Ajustes', i: 'settings', roles: ['admin'] }
 ];
 const HOME = { admin: 'resumen', mesera: 'pos', delivery: 'pos', caja: 'cobrar', cocina: 'cocina' };
 const SESSION = 'p3f_session_v1';
@@ -33,14 +33,14 @@ const App = {
     const us = DB.list('users').filter(u => u.on !== false), s = DB.settings();
     $('#app').innerHTML = `<main class="login"><div class="login-card"><img class="login-logo" src="img/logo.webp" alt="3 Fronteras Pizza">
       <h1>${esc(s.nombre || '3 Fronteras Pizza')}</h1>
-      ${this.sel ? this.pinPad() : `<p class="muted">¿Quién eres?</p><div class="ugrid sel">${us.map(u => `<button class="ubtn" data-act="usel" data-id="${u.id}"><span class="av">${ROLE_ICON[u.rol]}</span><b>${esc(u.n)}</b><small>${ROLES[u.rol]}</small></button>`).join('')}</div>`}
-      <button class="link" data-act="connect">⚙️ Conectar a la base de datos</button></div></main>`;
+      ${this.sel ? this.pinPad() : `<p class="muted">¿Quién eres?</p><div class="ugrid sel">${us.map(u => `<button class="ubtn" data-act="usel" data-id="${u.id}"><span class="av">${I(ROLE_ICON[u.rol])}</span><b>${esc(u.n)}</b><small>${ROLES[u.rol]}</small></button>`).join('')}</div>`}
+      <button class="link" data-act="connect">${I('settings')} Conectar a la base de datos</button></div></main>`;
   },
   pinPad() {
     const u = DB.get('users', this.sel);
-    return `<div class="pin"><button class="link" data-act="uback">← Cambiar usuario</button><div class="av big">${ROLE_ICON[u.rol]}</div><h3>${esc(u.n)}</h3>
+    return `<div class="pin"><button class="link" data-act="uback">← Cambiar usuario</button><div class="av big">${I(ROLE_ICON[u.rol])}</div><h3>${esc(u.n)}</h3>
       <div class="dots">${[0, 1, 2, 3, 4, 5].map(i => `<i class="${i < this.pin.length ? 'f' : ''}"></i>`).join('')}</div>
-      <div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✔'].map(k => `<button data-act="pk" data-k="${k}">${k}</button>`).join('')}</div></div>`;
+      <div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✔'].map(k => `<button data-act="pk" data-k="${k}" aria-label="${k === '⌫' ? 'Borrar' : k === '✔' ? 'Entrar' : k}">${k === '⌫' ? I('delete') : k === '✔' ? I('check') : k}</button>`).join('')}</div></div>`;
   },
 
   shell() {
@@ -49,10 +49,10 @@ const App = {
     const V = Views[this.view], st = DB.status, pend = DB.pending();
     const sy = st.sheets === 'err' || st.gh === 'err' ? ['err', 'Error de sincronización'] : st.sheets === 'ok' || st.gh === 'ok' ? (pend ? ['pend', pend + ' por subir'] : ['ok', 'Sincronizado']) : ['off', 'Solo local'];
     const keep = document.activeElement && document.activeElement.id;
-    $('#app').innerHTML = `<div class="shell"><header class="top"><img src="img/logo.webp" alt=""><div class="brand"><b>${esc(DB.settings().nombre || '3 Fronteras Pizza')}</b><small>${ROLE_ICON[u.rol]} ${esc(u.n)}</small></div>
+    $('#app').innerHTML = `<div class="shell"><header class="top"><img src="img/logo.webp" alt=""><div class="brand"><b>${esc(DB.settings().nombre || '3 Fronteras Pizza')}</b><small>${I(ROLE_ICON[u.rol])} ${esc(u.n)}</small></div>
       <button class="sync ${sy[0]}" data-act="syncinfo" title="${sy[1]}"><i></i><span>${sy[1]}</span></button>
-      <button class="ico" data-act="theme" title="Tema">🌓</button><button class="btn sm ghost out" data-act="logout">Salir</button></header>
-      <nav class="nav">${tabs.map(t => `<button class="${t.id === this.view ? 'on' : ''}" data-act="go" data-v="${t.id}"><span>${t.i}</span><em>${t.t}</em></button>`).join('')}</nav>
+      <button class="ico" data-act="theme" title="Tema" aria-label="Cambiar tema">${I('sun-moon')}</button><button class="btn sm ghost out" data-act="logout">Salir</button></header>
+      <nav class="nav">${tabs.map(t => `<button class="${t.id === this.view ? 'on' : ''}" data-act="go" data-v="${t.id}"><span>${I(t.i)}</span><em>${t.t}</em></button>`).join('')}</nav>
       <main class="main" id="view">${V.render()}</main></div>`;
     if (V.after) V.after();
   },
@@ -84,7 +84,7 @@ Actions.connect = () => {
     <label class="fld">URL de la Web App<input name="u" value="${esc(c.sheetsUrl || '')}" placeholder="https://script.google.com/macros/s/…/exec"></label>
     <label class="fld">Clave<input name="k" type="password" value="${esc(c.sheetsKey || '')}"></label><div class="row end"><button type="button" class="btn ghost" data-act="mclose">Cancelar</button><button class="btn primary">Conectar</button></div></form>`, 'narrow');
   $('#cf').addEventListener('submit', async e => { e.preventDefault(); DB.saveCfg({ sheetsUrl: e.target.u.value.trim(), sheetsKey: e.target.k.value.trim() });
-    try { if (DB.cfg.sheetsUrl) { await DB.testSheets(); DB.since = 0; await DB.sync(); toast('Conectado ✔', 'ok'); } } catch (x) { toast(x.message, 'err'); } closeModal(); App.render(); });
+    try { if (DB.cfg.sheetsUrl) { await DB.testSheets(); DB.since = 0; await DB.sync(); toast('Conectado', 'ok'); } } catch (x) { toast(x.message, 'err'); } closeModal(); App.render(); });
 };
 
 // ---- arranque ----
@@ -92,14 +92,14 @@ Actions.connect = () => {
   try { document.documentElement.dataset.theme = localStorage.getItem('p3f_theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); } catch (e) {}
   DB.init();
   const m = location.hash.match(/cfg=([^&]+)/);
-  if (m) { try { const o = JSON.parse(atob(m[1])); DB.saveCfg(o); history.replaceState(null, '', location.pathname + location.search); setTimeout(() => toast('Dispositivo conectado ✔', 'ok'), 400); } catch (e) {} }
+  if (m) { try { const o = JSON.parse(atob(m[1])); DB.saveCfg(o); history.replaceState(null, '', location.pathname + location.search); setTimeout(() => toast('Dispositivo conectado', 'ok'), 400); } catch (e) {} }
   try { const id = localStorage.getItem(SESSION), u = id && DB.get('users', id); if (u && u.on !== false) App.user = u; } catch (e) {}
   try { App.view = sessionStorage.getItem('p3f_view'); } catch (e) {}
   App.render(); DB.start();
   // re-render solo vistas "en vivo" cuando llegan datos y el usuario no está escribiendo
   const idle = () => !modalOpen() && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
   DB.on(e => {
-    if (e.type === 'sync' && e.news && e.news.length && App.user && ['cocina', 'caja'].includes(App.user.rol) && e.news.some(o => o.estado === 'nuevo')) { beep(); toast('🔔 Nuevo pedido', 'ok'); }
+    if (e.type === 'sync' && e.news && e.news.length && App.user && ['cocina', 'caja'].includes(App.user.rol) && e.news.some(o => o.estado === 'nuevo')) { beep(); toast('Nuevo pedido', 'ok'); }
     if (e.type === 'quota') toast('Memoria del dispositivo casi llena: exporta un respaldo', 'err');
     if (e.type === 'sync' && e.changed && App.user && Views[App.view] && Views[App.view].live && idle()) App.render();
     if (e.type === 'sync' && e.changed && App.user && App.view === 'pos' && $('#pgrid')) { $('#pgrid').innerHTML = productCards(); if (posTipo() === 'mesa' && $('#pctx')) $('#pctx').innerHTML = ctxHTML(); }

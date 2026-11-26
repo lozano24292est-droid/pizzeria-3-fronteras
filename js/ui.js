@@ -6,7 +6,7 @@ const cur = () => DB.settings().moneda || 'Bs';
 const fmt = n => cur() + ' ' + (Math.round((Number(n) || 0) * 100) / 100).toFixed(2);
 const Views = {}, Actions = {};
 const ROLES = { admin: 'Administrador', mesera: 'Mesera', caja: 'Caja', delivery: 'Delivery', cocina: 'Cocina' };
-const ROLE_ICON = { admin: '👑', mesera: '🍽️', caja: '💵', delivery: '🛵', cocina: '👨‍🍳' };
+const ROLE_ICON = { admin: 'crown', mesera: 'utensils', caja: 'banknote', delivery: 'bike', cocina: 'chef-hat' };
 
 // ---- fechas ----
 const pad = n => String(n).padStart(2, '0');

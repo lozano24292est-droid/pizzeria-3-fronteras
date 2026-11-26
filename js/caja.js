@@ -1,5 +1,5 @@
 /* ============ Caja: cobros, historial, balances, gastos/cierre, QR/cuenta ============ */
-const METODOS = { efectivo: ['Efectivo', '💵'], qr: ['QR', '📱'], transferencia: ['Transferencia', '🏦'] };
+const METODOS = { efectivo: ['Efectivo', 'banknote'], qr: ['QR', 'smartphone'], transferencia: ['Transferencia', 'landmark'] };
 const CAJA = { filtro: 'todos', q: '', per: 'dia', ref: Date.now(), histDay: dkey(Date.now()), pay: null };
 
 // ---------- Por cobrar ----------
@@ -12,10 +12,10 @@ Views.cobrar = {
     const sum = openOrders().reduce((a, o) => a + o.total, 0);
     const f = (k, t) => `<button class="chip ${CAJA.filtro === k ? 'on' : ''}" data-act="cfil" data-k="${k}">${t}</button>`;
     return `<h2 class="pt">Por cobrar <span class="badge b-red">${openOrders().length}</span><small class="muted"> · ${fmt(sum)} pendientes</small></h2>
-      <input class="search" id="cq" placeholder="🔍 Buscar por número, mesa, cliente o teléfono" value="${esc(CAJA.q)}">
-      <div class="chips">${f('todos', 'Todos')}${f('mesa', '🍽️ Mesas')}${f('llevar', '🥡 Llevar')}${f('delivery', '🛵 Delivery')}</div>
+      <input class="search" id="cq" placeholder="Buscar por número, mesa, cliente o teléfono" value="${esc(CAJA.q)}">
+      <div class="chips">${f('todos', 'Todos')}${f('mesa', I('utensils') + ' Mesas')}${f('llevar', I('package') + ' Llevar')}${f('delivery', I('bike') + ' Delivery')}</div>
       <div class="ogrid">${l.map(o => orderCard(o, `<button class="btn sm danger" data-act="xcancel" data-id="${o.id}">Anular</button>
-        <button class="btn primary" data-act="pay" data-id="${o.id}">💰 Cobrar</button>`)).join('') || '<p class="empty">🎉 No hay pedidos por cobrar</p>'}</div>`;
+        <button class="btn primary" data-act="pay" data-id="${o.id}">${I('hand-coins')} Cobrar</button>`)).join('') || '<p class="empty">' + I('party-popper') + ' No hay pedidos por cobrar</p>'}</div>`;
   },
   after() { const q = $('#cq'); if (q) q.addEventListener('input', () => { CAJA.q = q.value; const p = q.selectionStart; App.render(); const n = $('#cq'); n.focus(); n.setSelectionRange(p, p); }); }
 };
@@ -36,9 +36,9 @@ function payModal() {
     <ul class="items compact">${o.items.map(i => `<li><b>${i.q}×</b> ${esc(i.n)} ${esc(i.s || '')} <span class="r">${fmt(i.p * i.q)}</span></li>`).join('')}</ul>
     <div class="two"><label class="fld">Descuento (${esc(cur())})<input id="pdesc" type="number" min="0" step="0.5" value="${p.desc || ''}" inputmode="decimal"></label>
     <div class="ctotal"><span>A cobrar</span><b id="ptot">${fmt(tot)}</b></div></div>
-    <div class="seg full">${Object.entries(METODOS).map(([k, v]) => `<button class="${p.metodo === k ? 'on' : ''}" data-act="pmet" data-k="${k}">${v[1]} ${v[0]}</button>`).join('')}</div>
+    <div class="seg full">${Object.entries(METODOS).map(([k, v]) => `<button class="${p.metodo === k ? 'on' : ''}" data-act="pmet" data-k="${k}">${I(v[1])} ${v[0]}</button>`).join('')}</div>
     <div id="pbody">${payBody()}</div>
-    <div class="row end"><button class="btn ghost" data-act="mclose">Cancelar</button><button class="btn primary" id="pconf" data-act="pconf">✔ Confirmar cobro</button></div>`, 'wide');
+    <div class="row end"><button class="btn ghost" data-act="mclose">Cancelar</button><button class="btn primary" id="pconf" data-act="pconf">${I('check')} Confirmar cobro</button></div>`, 'wide');
   $('#pdesc', m).addEventListener('input', e => { p.desc = +e.target.value || 0; $('#ptot').textContent = fmt(payTotal()); calcCambio(); });
   bindPay();
 }
@@ -50,7 +50,7 @@ function payBody() {
   const acc = s.cuenta ? `<div class="acct"><div><small>${esc(s.banco || 'Banco')} ${esc(s.tipoCuenta || '')}</small><b>${esc(s.cuenta)}</b><small>${esc(s.titular || '')}</small></div>
       <button class="btn sm" data-act="copyacc">Copiar</button></div>` : '<p class="muted">Configura la cuenta en “QR / Cuenta”.</p>';
   return `<div class="payinfo">${s.qr ? `<img class="qrimg" src="${esc(s.qr)}" alt="QR de pago">` : '<div class="qrimg ph">Sin QR<br><small>Súbelo en “QR / Cuenta”</small></div>'}${acc}</div>
-    <div class="uploader"><label class="btn" for="pfile">📷 ${p.img ? 'Cambiar comprobante' : 'Subir / tomar foto del comprobante'}</label>
+    <div class="uploader"><label class="btn" for="pfile">${I('camera')} ${p.img ? 'Cambiar comprobante' : 'Subir / tomar foto del comprobante'}</label>
     <input id="pfile" type="file" accept="image/*" capture="environment" hidden>${p.img ? `<img class="proof" src="${esc(p.img)}" alt="Comprobante">` : `<small class="muted">${s.exigirComp !== false ? 'Obligatorio' : 'Opcional'}</small>`}</div>`;
 }
 function calcCambio() { const c = $('#pcamb'), r = $('#prec'); if (c && r) c.textContent = fmt(Math.max(0, (+r.value || 0) - payTotal())); }
@@ -59,7 +59,7 @@ function bindPay() {
   const f = $('#pfile'); if (f) f.addEventListener('change', async () => {
     if (!f.files[0]) return; const b = $('#pconf'); b.disabled = true; b.textContent = 'Subiendo foto…';
     try { CAJA.pay.img = await storeImage(f.files[0], 'comp_' + CAJA.pay.id + '_' + Date.now()); $('#pbody').innerHTML = payBody(); bindPay(); }
-    catch (e) { toast(e.message, 'err'); } b.disabled = false; b.textContent = '✔ Confirmar cobro';
+    catch (e) { toast(e.message, 'err'); } b.disabled = false; b.innerHTML = I('check') + ' Confirmar cobro';
   });
 }
 Actions.pmet = d => { CAJA.pay.metodo = d.k; $$('.seg.full button').forEach(b => b.classList.toggle('on', b.dataset.k === d.k)); $('#pbody').innerHTML = payBody(); bindPay(); };
@@ -72,8 +72,8 @@ Actions.pconf = () => {
   Object.assign(o, { pago: 'pagado', metodo: p.metodo, desc: +p.desc || 0, cobrado: tot, recibido: p.metodo === 'efectivo' ? +p.recibido : tot,
     cambio: p.metodo === 'efectivo' ? +p.recibido - tot : 0, comprobante: p.img || '', pagadoEn: Date.now(), pagadoPor: App.user.n });
   DB.put('orders', o);
-  openModal(`<div class="done"><div class="big-ok">✅</div><h2>Cobrado ${fmt(tot)}</h2>${o.cambio > 0 ? `<p class="bignum">Cambio: ${fmt(o.cambio)}</p>` : ''}
-    <div class="row center"><button class="btn" data-act="reprint" data-id="${o.id}">🖨️ Ticket</button><button class="btn primary" data-act="mclose">Listo</button></div></div>`, 'narrow');
+  openModal(`<div class="done"><div class="big-ok">${I('circle-check')}</div><h2>Cobrado ${fmt(tot)}</h2>${o.cambio > 0 ? `<p class="bignum">Cambio: ${fmt(o.cambio)}</p>` : ''}
+    <div class="row center"><button class="btn" data-act="reprint" data-id="${o.id}">${I('printer')} Ticket</button><button class="btn primary" data-act="mclose">Listo</button></div></div>`, 'narrow');
   App.render();
 };
 Actions.reprint = d => printTicket(DB.get('orders', d.id));
@@ -87,11 +87,11 @@ Views.hist = {
     return `<h2 class="pt">Historial</h2><div class="row"><input type="date" id="hd" value="${CAJA.histDay}"><span class="muted">${l.length} movimientos</span></div>
       <div class="tablewrap"><table class="tbl"><thead><tr><th>#</th><th>Hora</th><th>Detalle</th><th>Método</th><th class="r">Total</th><th></th></tr></thead><tbody>
       ${l.map(o => `<tr class="${o.estado === 'cancelado' ? 'dead' : ''}"><td><b>${esc(o.num)}</b></td><td>${hhmm(o.pagadoEn || o.creadoEn)}</td>
-        <td>${TIPOS[o.tipo][1]} ${esc(orderLabel(o))}<div class="muted">${o.items.map(i => i.q + '× ' + esc(i.n)).join(', ')}</div></td>
-        <td>${o.estado === 'cancelado' ? 'Anulado' : (METODOS[o.metodo] || ['-', ''])[1] + ' ' + (METODOS[o.metodo] || ['-'])[0]}</td>
+        <td>${I(TIPOS[o.tipo][1])} ${esc(orderLabel(o))}<div class="muted">${o.items.map(i => i.q + '× ' + esc(i.n)).join(', ')}</div></td>
+        <td>${o.estado === 'cancelado' ? 'Anulado' : (METODOS[o.metodo] ? I(METODOS[o.metodo][1]) + ' ' : '') + (METODOS[o.metodo] || ['-'])[0]}</td>
         <td class="r">${fmt(o.cobrado != null ? o.cobrado : o.total)}</td>
-        <td class="nw">${o.comprobante ? `<button class="ico" data-act="proof" data-id="${o.id}" title="Comprobante">🧾</button>` : ''}<button class="ico" data-act="reprint" data-id="${o.id}" title="Ticket">🖨️</button>
-        ${App.user.rol === 'admin' ? `<button class="ico" data-act="odel" data-id="${o.id}" title="Eliminar">🗑️</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">Sin movimientos</td></tr>'}</tbody></table></div>`;
+        <td class="nw">${o.comprobante ? `<button class="ico" data-act="proof" data-id="${o.id}" title="Comprobante" aria-label="Comprobante">${I('receipt')}</button>` : ''}<button class="ico" data-act="reprint" data-id="${o.id}" title="Ticket" aria-label="Ticket">${I('printer')}</button>
+        ${App.user.rol === 'admin' ? `<button class="ico" data-act="odel" data-id="${o.id}" title="Eliminar" aria-label="Eliminar">${I('trash-2')}</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">Sin movimientos</td></tr>'}</tbody></table></div>`;
   },
   after() { $('#hd').addEventListener('change', e => { CAJA.histDay = e.target.value || dkey(Date.now()); App.render(); }); }
 };
@@ -125,7 +125,7 @@ function stats(a, b) {
 }
 const bars = (obj, fmtV, max) => {
   const e = Object.entries(obj).filter(x => x[1] > 0), m = max || Math.max(1, ...e.map(x => x[1]));
-  return e.length ? e.map(([k, v]) => `<div class="bar"><span class="bl">${esc(k)}</span><div class="bt"><i style="width:${Math.max(3, v / m * 100)}%"></i></div><span class="bv">${fmtV(v)}</span></div>`).join('') : '<p class="empty">Sin datos</p>';
+  return e.length ? e.map(([k, v]) => `<div class="bar"><span class="bl">${k.includes('|') ? I(k.split('|')[0]) + ' ' + esc(k.split('|')[1]) : esc(k)}</span><div class="bt"><i style="width:${Math.max(3, v / m * 100)}%"></i></div><span class="bv">${fmtV(v)}</span></div>`).join('') : '<p class="empty">Sin datos</p>';
 };
 Views.balance = {
   title: 'Balances',
@@ -136,11 +136,11 @@ Views.balance = {
     if (days > 1) for (let i = 0; i < days; i++) { const t = new Date(R.a); t.setDate(t.getDate() + i); dias[dkey(t)] = S.dias[dkey(t)] || 0; }
     const top = Object.entries(S.prod).sort((a, b) => b[1] - a[1]).slice(0, 8);
     return `<h2 class="pt">Balances</h2><div class="seg">${tabs.map(t => `<button class="${CAJA.per === t[0] ? 'on' : ''}" data-act="bper" data-k="${t[0]}">${t[1]}</button>`).join('')}</div>
-      <div class="pnav"><button class="btn sm" data-act="bnav" data-d="-1">◀</button><b class="plabel">${esc(R.label)}</b><button class="btn sm" data-act="bnav" data-d="1">▶</button><button class="btn sm ghost" data-act="bnav" data-d="0">Hoy</button></div>
+      <div class="pnav"><button class="btn sm" data-act="bnav" data-d="-1" aria-label="Anterior">${I('chevron-left')}</button><b class="plabel">${esc(R.label)}</b><button class="btn sm" data-act="bnav" data-d="1" aria-label="Siguiente">${I('chevron-right')}</button><button class="btn sm ghost" data-act="bnav" data-d="0">Hoy</button></div>
       <div class="kpis"><div class="kpi green"><small>Ventas</small><b>${fmt(S.ventas)}</b></div><div class="kpi red"><small>Gastos</small><b>${fmt(S.egresos)}</b></div>
       <div class="kpi yellow"><small>Balance neto</small><b>${fmt(S.neto)}</b></div><div class="kpi"><small>Pedidos · ticket prom.</small><b>${S.os.length} · ${fmt(S.ticket)}</b></div></div>
-      <div class="cards2"><section class="card"><h4>Por método de pago</h4>${bars({ '💵 Efectivo': S.met.efectivo, '📱 QR': S.met.qr, '🏦 Transferencia': S.met.transferencia }, fmt)}</section>
-      <section class="card"><h4>Por tipo de pedido</h4>${bars({ '🍽️ Mesa': S.tipo.mesa, '🥡 Llevar': S.tipo.llevar, '🛵 Delivery': S.tipo.delivery }, fmt)}</section>
+      <div class="cards2"><section class="card"><h4>Por método de pago</h4>${bars({ 'banknote|Efectivo': S.met.efectivo, 'smartphone|QR': S.met.qr, 'landmark|Transferencia': S.met.transferencia }, fmt)}</section>
+      <section class="card"><h4>Por tipo de pedido</h4>${bars({ 'utensils|Mesa': S.tipo.mesa, 'package|Llevar': S.tipo.llevar, 'bike|Delivery': S.tipo.delivery }, fmt)}</section>
       ${days > 1 ? `<section class="card wide"><h4>Ventas por día</h4><div class="vbars">${Object.entries(dias).map(([k, v]) => { const mx = Math.max(1, ...Object.values(dias)); return `<div class="vb" title="${k}: ${fmt(v)}"><i style="height:${v / mx * 100}%"></i><span>${k.slice(8)}</span></div>`; }).join('')}</div></section>` : ''}
       <section class="card"><h4>Más vendidos</h4>${bars(Object.fromEntries(top), v => v + ' u.')}</section>
       <section class="card"><h4>Ventas por empleado</h4>${bars(S.emp, fmt)}</section></div>
@@ -163,7 +163,7 @@ Views.gastos = {
       <div class="two"><label class="fld">Monto<input name="m" type="number" step="0.5" min="0" required inputmode="decimal"></label>
       <label class="fld">Sale de<select name="t"><option value="efectivo">Efectivo de caja</option><option value="otro">Otro medio</option></select></label></div>
       <button class="btn primary">Guardar gasto</button></form></section>
-      <section class="card"><h4>Gastos de hoy · ${fmt(S.egresos)}</h4><ul class="items compact">${S.ex.map(e => `<li>${hhmm(e.ts)} ${esc(e.c)} <span class="r">${fmt(e.monto)} <button class="ico" data-act="gdel" data-id="${e.id}">🗑️</button></span></li>`).join('') || '<li class="muted">Sin gastos</li>'}</ul></section>
+      <section class="card"><h4>Gastos de hoy · ${fmt(S.egresos)}</h4><ul class="items compact">${S.ex.map(e => `<li>${hhmm(e.ts)} ${esc(e.c)} <span class="r">${fmt(e.monto)} <button class="ico" data-act="gdel" data-id="${e.id}" aria-label="Eliminar">${I('trash-2')}</button></span></li>`).join('') || '<li class="muted">Sin gastos</li>'}</ul></section>
       <section class="card wide"><h4>Cierre del día ${fecha}</h4>
       <div class="kpis"><div class="kpi"><small>Ventas en efectivo</small><b>${fmt(S.met.efectivo)}</b></div><div class="kpi"><small>Gastos en efectivo</small><b>${fmt(gEf)}</b></div>
       <div class="kpi"><small>QR + Transferencia</small><b>${fmt(S.met.qr + S.met.transferencia)}</b></div></div>
@@ -199,7 +199,7 @@ Views.cobro = {
       <section class="card"><h4>Editar</h4><form id="qform" class="form"><label class="fld">Banco<input name="banco" value="${esc(s.banco || '')}" placeholder="Ej: Banco Unión"></label>
       <div class="two"><label class="fld">Tipo<input name="tipoCuenta" value="${esc(s.tipoCuenta || '')}" placeholder="Caja de ahorro"></label><label class="fld">N.º de cuenta<input name="cuenta" value="${esc(s.cuenta || '')}"></label></div>
       <label class="fld">Titular<input name="titular" value="${esc(s.titular || '')}"></label><label class="fld">Nota para el cliente<input name="notaCobro" value="${esc(s.notaCobro || '')}" placeholder="Ej: enviar comprobante por WhatsApp"></label>
-      <div class="uploader"><label class="btn" for="qrfile">📷 Subir imagen del QR</label><input id="qrfile" type="file" accept="image/*" hidden>${s.qr ? '<button type="button" class="btn sm danger" data-act="qrdel">Quitar QR</button>' : ''}</div>
+      <div class="uploader"><label class="btn" for="qrfile">${I('camera')} Subir imagen del QR</label><input id="qrfile" type="file" accept="image/*" hidden>${s.qr ? '<button type="button" class="btn sm danger" data-act="qrdel">Quitar QR</button>' : ''}</div>
       <label class="chk"><input type="checkbox" name="exigirComp" ${s.exigirComp !== false ? 'checked' : ''}> Exigir comprobante en pagos QR / transferencia</label>
       <button class="btn primary">Guardar</button></form></section></div>`;
   },

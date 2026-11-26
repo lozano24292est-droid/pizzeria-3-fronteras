@@ -7,12 +7,12 @@ Views.resumen = {
     DB.list('users').filter(u => u.on !== false && u.pin === DB.hash({ admin: '1234', mesera: '1111', caja: '2222', delivery: '3333', cocina: '4444' }[u.rol])).forEach(u => warn.push(`El usuario <b>${esc(u.n)}</b> sigue con el PIN de fábrica.`));
     if (!DB.cfg.sheetsUrl) warn.push('Google Sheets no está conectado: los datos solo viven en este dispositivo. <a href="#" data-act="go" data-v="ajustes">Conectar</a>');
     const cnt = e => oo.filter(o => o.estado === e).length;
-    return `<h2 class="pt">Resumen de hoy</h2>${warn.map(w => `<div class="alert warn">⚠️ ${w}</div>`).join('')}
+    return `<h2 class="pt">Resumen de hoy</h2>${warn.map(w => `<div class="alert warn">${I('triangle-alert')} ${w}</div>`).join('')}
       <div class="kpis"><div class="kpi green"><small>Ventas hoy</small><b>${fmt(S.ventas)}</b></div><div class="kpi red"><small>Gastos hoy</small><b>${fmt(S.egresos)}</b></div>
       <div class="kpi yellow"><small>Neto hoy</small><b>${fmt(S.neto)}</b></div><div class="kpi"><small>Pedidos cobrados</small><b>${S.os.length}</b></div></div>
       <div class="cards2"><section class="card"><h4>Pedidos en curso (${oo.length})</h4>${bars({ 'Nuevos': cnt('nuevo'), 'Preparando': cnt('preparando'), 'Listos': cnt('listo'), 'Entregados sin cobrar': cnt('entregado') }, v => v, Math.max(1, oo.length))}</section>
-      <section class="card"><h4>Por método (hoy)</h4>${bars({ '💵 Efectivo': S.met.efectivo, '📱 QR': S.met.qr, '🏦 Transferencia': S.met.transferencia }, fmt)}</section></div>
-      <div class="chips">${['balance', 'cobrar', 'menu', 'users', 'ajustes'].map(v => `<button class="chip" data-act="go" data-v="${v}">${(TABS.find(t => t.id === v) || {}).i} ${(TABS.find(t => t.id === v) || {}).t}</button>`).join('')}</div>`;
+      <section class="card"><h4>Por método (hoy)</h4>${bars({ 'banknote|Efectivo': S.met.efectivo, 'smartphone|QR': S.met.qr, 'landmark|Transferencia': S.met.transferencia }, fmt)}</section></div>
+      <div class="chips">${['balance', 'cobrar', 'menu', 'users', 'ajustes'].map(v => `<button class="chip" data-act="go" data-v="${v}">${I((TABS.find(t => t.id === v) || {}).i)} ${(TABS.find(t => t.id === v) || {}).t}</button>`).join('')}</div>`;
   }
 };
 
@@ -21,11 +21,11 @@ Views.menu = {
   title: 'Menú',
   render() {
     const cats = DB.list('categories').sort((a, b) => a.o - b.o);
-    return `<h2 class="pt">Menú</h2><div class="row"><button class="btn primary" data-act="pedit" data-id="">➕ Producto</button><button class="btn" data-act="cedit" data-id="">➕ Categoría</button></div>
-      ${cats.map(c => `<section class="card"><h4>${esc(c.e)} ${esc(c.n)} <button class="ico" data-act="cedit" data-id="${c.id}">✏️</button><button class="ico" data-act="cdel" data-id="${c.id}">🗑️</button></h4>
+    return `<h2 class="pt">Menú</h2><div class="row"><button class="btn primary" data-act="pedit" data-id="">${I('plus')} Producto</button><button class="btn" data-act="cedit" data-id="">${I('plus')} Categoría</button></div>
+      ${cats.map(c => `<section class="card"><h4>${esc(c.e)} ${esc(c.n)} <button class="ico" data-act="cedit" data-id="${c.id}" aria-label="Editar">${I('pencil')}</button><button class="ico" data-act="cdel" data-id="${c.id}" aria-label="Eliminar">${I('trash-2')}</button></h4>
       <div class="tablewrap"><table class="tbl"><tbody>${DB.list('products').filter(p => p.c === c.id).map(p => `<tr class="${p.on ? '' : 'dead'}"><td>${esc(p.e)}</td><td><b>${esc(p.n)}</b><div class="muted">${esc(p.desc || '')}</div></td>
         <td>${p.s.map(s => (s.n ? esc(s.n) + ': ' : '') + fmt(s.p)).join(' · ')}</td><td class="nw"><label class="sw"><input type="checkbox" data-act="ptog" data-id="${p.id}" ${p.on ? 'checked' : ''}><i></i></label>
-        <button class="ico" data-act="pedit" data-id="${p.id}">✏️</button><button class="ico" data-act="pdel" data-id="${p.id}">🗑️</button></td></tr>`).join('') || '<tr><td class="empty">Sin productos</td></tr>'}</tbody></table></div></section>`).join('')}`;
+        <button class="ico" data-act="pedit" data-id="${p.id}" aria-label="Editar">${I('pencil')}</button><button class="ico" data-act="pdel" data-id="${p.id}" aria-label="Eliminar">${I('trash-2')}</button></td></tr>`).join('') || '<tr><td class="empty">Sin productos</td></tr>'}</tbody></table></div></section>`).join('')}`;
   }
 };
 document.addEventListener('change', e => { const a = e.target.closest('[data-act="ptog"]'); if (a) { const p = DB.get('products', a.dataset.id); p.on = a.checked; DB.put('products', p); App.render(); } });
@@ -57,9 +57,9 @@ Actions.cdel = async d => {
 Views.users = {
   title: 'Usuarios',
   render() {
-    return `<h2 class="pt">Usuarios</h2><button class="btn primary" data-act="uedit" data-id="">➕ Nuevo usuario</button>
-      <div class="ugrid">${DB.list('users').map(u => `<article class="card ucard ${u.on === false ? 'dead' : ''}"><div class="av">${ROLE_ICON[u.rol]}</div><div><b>${esc(u.n)}</b><div class="muted">${ROLES[u.rol]}${u.on === false ? ' · inactivo' : ''}</div></div>
-      <div><button class="ico" data-act="uedit" data-id="${u.id}">✏️</button><button class="ico" data-act="udel" data-id="${u.id}">🗑️</button></div></article>`).join('')}</div>`;
+    return `<h2 class="pt">Usuarios</h2><button class="btn primary" data-act="uedit" data-id="">${I('plus')} Nuevo usuario</button>
+      <div class="ugrid">${DB.list('users').map(u => `<article class="card ucard ${u.on === false ? 'dead' : ''}"><div class="av">${I(ROLE_ICON[u.rol])}</div><div><b>${esc(u.n)}</b><div class="muted">${ROLES[u.rol]}${u.on === false ? ' · inactivo' : ''}</div></div>
+      <div><button class="ico" data-act="uedit" data-id="${u.id}" aria-label="Editar">${I('pencil')}</button><button class="ico" data-act="udel" data-id="${u.id}" aria-label="Eliminar">${I('trash-2')}</button></div></article>`).join('')}</div>`;
   }
 };
 Actions.uedit = d => {
@@ -86,28 +86,28 @@ Views.ajustes = {
   title: 'Ajustes',
   render() {
     const s = DB.settings(), c = DB.cfg, st = DB.status;
-    const dot = { ok: '🟢 Conectado', pend: '🟡 Pendiente de subir', err: '🔴 Error', off: '⚪ No configurado' };
+    const dot = { ok: '<i class="sdot ok"></i> Conectado', pend: '<i class="sdot pend"></i> Pendiente de subir', err: '<i class="sdot err"></i> Error', off: '<i class="sdot off"></i> No configurado' };
     return `<h2 class="pt">Ajustes</h2><div class="cards2">
-      <section class="card"><h4>🏪 Negocio</h4><form id="sform" class="form"><label class="fld">Nombre<input name="nombre" value="${esc(s.nombre || '')}"></label>
+      <section class="card"><h4>${I('store')} Negocio</h4><form id="sform" class="form"><label class="fld">Nombre<input name="nombre" value="${esc(s.nombre || '')}"></label>
       <div class="two"><label class="fld">Moneda<input name="moneda" value="${esc(s.moneda || 'Bs')}" maxlength="5"></label><label class="fld">N.º de mesas<input name="mesas" type="number" min="1" max="99" value="${s.mesas || 10}"></label></div>
       <div class="two"><label class="fld">Teléfono<input name="tel" value="${esc(s.tel || '')}"></label><label class="fld">Dirección<input name="direccion" value="${esc(s.direccion || '')}"></label></div>
       <label class="fld">Mensaje del ticket<input name="pie" value="${esc(s.pie || '')}"></label><button class="btn primary">Guardar</button></form></section>
-      <section class="card"><h4>📗 Google Sheets <span class="badge">${dot[st.sheets]}</span></h4><form id="cform2" class="form">
+      <section class="card"><h4>${I('file-spreadsheet')} Google Sheets <span class="badge">${dot[st.sheets]}</span></h4><form id="cform2" class="form">
       <label class="fld">URL de la Web App (Apps Script)<input name="sheetsUrl" value="${esc(c.sheetsUrl || '')}" placeholder="https://script.google.com/macros/s/…/exec"></label>
       <label class="fld">Clave secreta<input name="sheetsKey" type="password" value="${esc(c.sheetsKey || '')}" autocomplete="off"></label>
       ${st.err ? `<div class="alert warn">${esc(st.err)}</div>` : ''}
       <div class="row wrap"><button class="btn primary">Guardar y probar</button><button type="button" class="btn" data-act="showscript">Ver código del script</button></div></form></section>
-      <section class="card"><h4>🐙 GitHub (respaldo / base de datos) <span class="badge">${dot[st.gh]}</span></h4><form id="gform2" class="form">
+      <section class="card"><h4>${I('git-branch')} GitHub (respaldo / base de datos) <span class="badge">${dot[st.gh]}</span></h4><form id="gform2" class="form">
       <div class="two"><label class="fld">Repositorio (usuario/repo)<input name="ghRepo" value="${esc(c.ghRepo || '')}" placeholder="miusuario/pizzeria-datos"></label><label class="fld">Rama<input name="ghBranch" value="${esc(c.ghBranch || 'main')}"></label></div>
       <label class="fld">Archivo<input name="ghPath" value="${esc(c.ghPath || 'data/pizzeria.json')}"></label>
       <label class="fld">Token (fine-grained, Contents: read & write, solo ese repo)<input name="ghToken" type="password" value="${esc(c.ghToken || '')}" autocomplete="off"></label>
       ${st.ghErr ? `<div class="alert warn">${esc(st.ghErr)}</div>` : ''}<button class="btn primary">Guardar y respaldar</button></form></section>
-      <section class="card"><h4>🔄 Datos y dispositivos</h4><div class="stack">
+      <section class="card"><h4>${I('refresh-cw')} Datos y dispositivos</h4><div class="stack">
       <button class="btn" data-act="syncnow">Sincronizar ahora ${DB.pending() ? `(${DB.pending()} pendientes)` : ''}</button>
       <button class="btn" data-act="pushall">Subir todo a Sheets/GitHub</button><button class="btn" data-act="pullall">Descargar todo de Sheets/GitHub</button>
-      <button class="btn" data-act="devlink">🔗 Copiar enlace para conectar otro dispositivo</button>
-      <button class="btn" data-act="export">⬇️ Exportar respaldo (.json)</button>
-      <label class="btn" for="impf">⬆️ Importar respaldo</label><input id="impf" type="file" accept=".json" hidden>
+      <button class="btn" data-act="devlink">${I('link')} Copiar enlace para conectar otro dispositivo</button>
+      <button class="btn" data-act="export">${I('download')} Exportar respaldo (.json)</button>
+      <label class="btn" for="impf">${I('upload')} Importar respaldo</label><input id="impf" type="file" accept=".json" hidden>
       <button class="btn danger" data-act="reset">Borrar datos de este dispositivo</button></div>
       <p class="muted">Última sincronización: ${st.last ? new Date(st.last).toLocaleTimeString('es-BO') : '—'}</p></section></div>`;
   },
@@ -117,15 +117,15 @@ Views.ajustes = {
     $('#cform2').addEventListener('submit', async e => { e.preventDefault(); const f = e.target;
       DB.saveCfg({ sheetsUrl: f.sheetsUrl.value.trim(), sheetsKey: f.sheetsKey.value.trim() });
       if (!DB.cfg.sheetsUrl) { toast('Desconectado de Sheets'); return App.render(); }
-      try { await DB.testSheets(); toast('Conexión correcta ✔', 'ok'); DB.since = 0; DB.sync(); } catch (x) { toast(x.message, 'err'); } setTimeout(() => App.render(), 600); });
+      try { await DB.testSheets(); toast('Conexión correcta', 'ok'); DB.since = 0; DB.sync(); } catch (x) { toast(x.message, 'err'); } setTimeout(() => App.render(), 600); });
     $('#gform2').addEventListener('submit', async e => { e.preventDefault(); const f = e.target;
       DB.saveCfg({ ghRepo: f.ghRepo.value.trim(), ghBranch: f.ghBranch.value.trim() || 'main', ghPath: f.ghPath.value.trim() || 'data/pizzeria.json', ghToken: f.ghToken.value.trim() });
-      await DB.sync({ gh: true, force: true }); toast(DB.status.gh === 'ok' ? 'GitHub conectado ✔' : 'Error: ' + DB.status.ghErr, DB.status.gh === 'ok' ? 'ok' : 'err'); App.render(); });
+      await DB.sync({ gh: true, force: true }); toast(DB.status.gh === 'ok' ? 'GitHub conectado' : 'Error: ' + DB.status.ghErr, DB.status.gh === 'ok' ? 'ok' : 'err'); App.render(); });
     $('#impf').addEventListener('change', async e => { try { DB.importJSON(await e.target.files[0].text()); toast('Respaldo importado', 'ok'); App.render(); } catch (x) { toast(x.message, 'err'); } });
   }
 };
 Actions.go = d => App.go(d.v);
-Actions.syncnow = async () => { toast('Sincronizando…'); await DB.sync({ gh: true }); toast(DB.status.sheets === 'err' || DB.status.gh === 'err' ? 'Hubo errores, revisa Ajustes' : 'Sincronizado ✔', DB.status.sheets === 'err' ? 'err' : 'ok'); App.render(); };
+Actions.syncnow = async () => { toast('Sincronizando…'); await DB.sync({ gh: true }); toast(DB.status.sheets === 'err' || DB.status.gh === 'err' ? 'Hubo errores, revisa Ajustes' : 'Sincronizado', DB.status.sheets === 'err' ? 'err' : 'ok'); App.render(); };
 Actions.pushall = async () => { if (!await confirmDlg('Se enviarán todos los datos de este dispositivo. ¿Continuar?')) return; DB.markAllDirty(); await DB.sync({ gh: true, force: true }); toast('Listo', 'ok'); App.render(); };
 Actions.pullall = async () => { await DB.pullAll(); toast('Datos descargados', 'ok'); App.render(); };
 Actions.export = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([DB.exportJSON()], { type: 'application/json' })); a.download = 'pizzeria-respaldo-' + dkey(Date.now()) + '.json'; a.click(); };

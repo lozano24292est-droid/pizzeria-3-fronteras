@@ -157,3 +157,16 @@ html,body{max-width:100%;overflow-x:hidden}
 .sdot{display:inline-block;width:.6em;height:.6em;border-radius:50%;background:#aaa;vertical-align:baseline}.sdot.ok{background:var(--green)}.sdot.pend{background:var(--yellow)}.sdot.err{background:var(--red)}
 .btn .i,.chip .i,.seg button .i{margin-right:2px}
 .fab .i{width:1.2em;height:1.2em}
+
+/* ---------- celular: login y ajustes de tamaño ---------- */
+@media(max-width:560px){
+  .login{align-items:start;padding:84px 14px 24px}
+  .login-card{padding:16px 14px 14px;border-radius:24px}
+  .login-logo{width:min(44vw,170px)}
+  .login h1{font-size:1.3rem}
+  .ugrid.sel{gap:10px}.ubtn{padding:12px 6px}.ubtn b{font-size:.95rem}
+  .av{width:42px;height:42px}
+  .main{padding:12px 12px 96px}.pt{font-size:1.25rem}
+  .kpis{grid-template-columns:1fr 1fr}
+  .top{padding-left:10px;padding-right:10px;gap:8px}.top img{width:38px;height:38px}
+}

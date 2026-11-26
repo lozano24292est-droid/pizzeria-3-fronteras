@@ -144,7 +144,7 @@ small{font-size:.8em}
 
 .pctx{background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:8px 12px;margin-bottom:10px}.ctxline{background:var(--soft);padding:8px 12px;border-radius:12px;margin:6px 0}
 .pos>*,.cards2>*,.kitchen>*,.ogrid>*,.shell>*{min-width:0}
-html,body{max-width:100%;overflow-x:hidden}
+html{max-width:100%;overflow-x:hidden}body{max-width:100%;overflow-x:clip}
 
 /* ---------- iconos (Lucide) ---------- */
 .i{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em;stroke-width:2}

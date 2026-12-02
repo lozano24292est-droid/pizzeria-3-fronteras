@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-02T15:28:58.654Z",
+        "reason": "Claude: fondo crema #fff7e6 es el tema claro cálido de una pizzería, derivado de la paleta del logo; no es un default por reflejo"
+      },
+      {
+        "rule": "radial-halo",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-02T15:28:58.839Z",
+        "reason": "Claude: degradado del login toma los rojos y amarillos del logo de 3 Fronteras Pizza; decisión de marca, mantenida tras la crítica"
+      }
+    ]
+  }
+}

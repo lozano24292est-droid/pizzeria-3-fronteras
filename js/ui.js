@@ -25,7 +25,8 @@ function toast(msg, kind) {
 // ---- modales ----
 function openModal(html, cls) {
   closeModal();
-  const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="sheet ${cls || ''}" role="dialog">${html}</div>`;
+  const m = document.createElement('div'); m.className = 'modal'; m.innerHTML = `<div class="sheet ${cls || ''}" role="dialog" aria-modal="true">${html}</div>`;
+  $$('input:not([autocomplete]):not([type=file])', m).forEach(i => { i.autocomplete = 'off'; });
   m.addEventListener('mousedown', e => { if (e.target === m && !m.dataset.lock) closeModal(); });
   $('#modal-root').appendChild(m); document.body.classList.add('noscroll');
   const f = $('[autofocus]', m); if (f) setTimeout(() => f.focus(), 50);
@@ -33,6 +34,7 @@ function openModal(html, cls) {
 }
 function closeModal() { $('#modal-root').innerHTML = ''; document.body.classList.remove('noscroll'); }
 const modalOpen = () => !!$('#modal-root').firstChild;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalOpen() && !$('#modal-root .modal').dataset.lock) closeModal(); });
 function ask(title, { value = '', label = '', type = 'text', ok = 'Aceptar', placeholder = '' } = {}) {
   return new Promise(res => {
     openModal(`<h3>${esc(title)}</h3><label class="fld">${esc(label)}<input id="askv" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder)}" autofocus></label>

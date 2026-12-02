@@ -51,7 +51,7 @@ const App = {
     const sy = st.sheets === 'err' || st.gh === 'err' ? ['err', 'Error de sincronización'] : st.sheets === 'ok' || st.gh === 'ok' ? (pend ? ['pend', pend + ' por subir'] : ['ok', 'Sincronizado']) : ['off', 'Solo local'];
     const keep = document.activeElement && document.activeElement.id;
     const nv0 = $('.nav'), sx = nv0 ? nv0.scrollLeft : 0, sy0 = nv0 ? nv0.scrollTop : 0; // el menú se reconstruye: recordar dónde estaba
-    $('#app').innerHTML =`<div class="shell"><header class="top"><img src="img/logo.webp" alt=""><div class="brand"><b>${esc(DB.settings().nombre || '3 Fronteras Pizza')}</b><small>${I(ROLE_ICON[u.rol])} ${esc(u.n)}</small></div>
+    $('#app').innerHTML = `<a class="skip" href="#view">Saltar al contenido</a><div class="shell"><header class="top"><img src="img/logo.webp" alt=""><div class="brand"><b>${esc(DB.settings().nombre || '3 Fronteras Pizza')}</b><small>${I(ROLE_ICON[u.rol])} ${esc(u.n)}</small></div>
       <button class="sync ${sy[0]}" data-act="syncinfo" title="${sy[1]}"><i></i><span>${sy[1]}</span></button>
       <button class="ico" data-act="theme" title="Tema" aria-label="Cambiar tema">${I('sun-moon')}</button><button class="btn sm ghost out" data-act="logout">Salir</button></header>
       <nav class="nav">${tabs.map(t => `<button class="${t.id === this.view ? 'on' : ''}" data-act="go" data-v="${t.id}"><span>${I(t.i)}</span><em>${t.t}</em></button>`).join('')}</nav>

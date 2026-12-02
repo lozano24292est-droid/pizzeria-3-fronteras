@@ -26,14 +26,15 @@ const App = {
     if (DB.fresh) { // primera vez en este dispositivo: espera a bajar los usuarios reales
       const e = DB.status.err;
       $('#app').innerHTML = `<main class="login"><div class="login-card"><img class="login-logo" src="img/logo.webp" alt="3 Fronteras Pizza">
-        <h1>3 Fronteras Pizza</h1><p class="muted">${e ? 'Sin conexión con la base de datos. Reintentando…' : 'Conectando con la base de datos…'}</p>
-        ${e ? `<p class="muted"><small>${esc(e)}</small></p>` : ''}</div></main>`;
+        <h1>3 Fronteras Pizza</h1><p class="muted" role="status">${e ? 'Sin conexión con la base de datos. Reintentando…' : 'Cargando usuarios… la primera vez puede tardar unos segundos.'}</p>
+        ${e ? `<p class="muted"><small>${esc(e)}</small></p>` : '<div class="ugrid sel" aria-hidden="true"><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i></div>'}</div></main>`;
       return;
     }
-    const us = DB.list('users').filter(u => u.on !== false), s = DB.settings();
+    // el administrador va al final: la pantalla la usa todo el personal y casi nadie necesita ese botón
+    const us = DB.list('users').filter(u => u.on !== false).sort((a, b) => (a.rol === 'admin') - (b.rol === 'admin')), s = DB.settings();
     $('#app').innerHTML = `<main class="login"><div class="login-card"><img class="login-logo" src="img/logo.webp" alt="3 Fronteras Pizza">
       <h1>${esc(s.nombre || '3 Fronteras Pizza')}</h1>
-      ${this.sel ? this.pinPad() : `<p class="muted">¿Quién eres?</p><div class="ugrid sel">${us.map(u => `<button class="ubtn" data-act="usel" data-id="${u.id}"><span class="av">${I(ROLE_ICON[u.rol])}</span><b>${esc(u.n)}</b><small>${ROLES[u.rol]}</small></button>`).join('')}</div>`}
+      ${this.sel ? this.pinPad() : `<p class="muted">¿Quién eres?</p><div class="ugrid sel">${us.map(u => `<button class="ubtn" data-act="usel" data-id="${u.id}"><span class="av">${I(ROLE_ICON[u.rol])}</span><b>${esc(u.n)}</b>${u.n.trim().toLowerCase() === String(ROLES[u.rol]).toLowerCase() ? '' : `<small>${ROLES[u.rol]}</small>`}</button>`).join('')}</div>`}
       </div></main>`;
   },
   pinPad() {

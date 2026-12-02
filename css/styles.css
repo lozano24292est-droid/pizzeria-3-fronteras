@@ -185,3 +185,10 @@ html{max-width:100%;overflow-x:hidden}body{max-width:100%;overflow-x:clip}
 }
 .pr{display:inline-block;background:var(--soft);border-radius:8px;padding:2px 8px;margin:2px 4px 2px 0;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.pr small{font-weight:600;color:var(--muted);margin-right:5px}
 .sw input:focus-visible+i{outline:3px solid var(--red-t);outline-offset:2px}
+@media(max-width:600px){
+  .tbl.mt,.tbl.mt tbody{display:block}
+  .tbl.mt tr{display:grid;grid-template-columns:28px 1fr;gap:2px 8px;padding:10px 0;border-top:1px solid var(--line)}
+  .tbl.mt td{border:0;padding:0}
+  .tbl.mt td:nth-child(3){grid-column:2}
+  .tbl.mt td:nth-child(4){grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:6px}
+}
